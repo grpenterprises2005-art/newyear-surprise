@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Year Surprise</title>
+
+<style>
+:root { --bg:#0d0216; --pink:#ff4d8d; }
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  background:var(--bg);
+  font-family:Arial,sans-serif;
+  color:white;
+  overflow:hidden;
+}
+
+/* ---------- SCREENS ---------- */
+.screen{
+  position:absolute;
+  width:100%;
+  height:100%;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  padding:20px;
+}
+.active{display:flex;animation:fade .6s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ---------- HEART LOADER ---------- */
+.heart-btn{
+  width:140px;height:140px;
+  border-radius:50%;
+  border:3px solid #333;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.ring{position:absolute;width:140px;height:140px;transform:rotate(-90deg)}
+.ring circle{
+  fill:none;
+  stroke:var(--pink);
+  stroke-width:6;
+  stroke-dasharray:390;
+  stroke-dashoffset:390;
+}
+.heart-icon{font-size:52px;color:var(--pink)}
+
+/* ---------- STACK ---------- */
+.stack-container{
+  position:relative;
+  width:320px;
+  height:420px;
+}
+
+.gift-box{
+  position:absolute;
+  left:50%;top:50%;
+  transform:translate(-50%,-50%) scale(0.5);
+  width:120px;height:120px;
+  border-radius:22px;
+  font-size:50px;
+  border:none;
+  background:linear-gradient(45deg,#ff4d8d,#ff85a1);
+  color:white;
+  box-shadow:0 0 0 rgba(255,77,141,0);
+  opacity:0;
+  pointer-events:none;
+  z-index:5;
+}
+
+/* 🎁 SHOW */
+.gift-box.show{
+  opacity:1;
+  pointer-events:auto;
+  animation:shake .6s ease, glow 2s ease-in-out infinite alternate;
+  transform:translate(-50%,-50%) scale(1);
+}
+
+/* SHAKE */
+@keyframes shake{
+  0%{transform:translate(-50%,-50%) rotate(0)}
+  20%{transform:translate(-52%,-50%) rotate(-5deg)}
+  40%{transform:translate(-48%,-50%) rotate(5deg)}
+  60%{transform:translate(-52%,-50%) rotate(-5deg)}
+  80%{transform:translate(-48%,-50%) rotate(5deg)}
+  100%{transform:translate(-50%,-50%) rotate(0)}
+}
+
+/* GLOW */
+@keyframes glow{
+  from{
+    box-shadow:0 0 15px rgba(255,77,141,.6),
+               0 0 30px rgba(255,77,141,.6);
+  }
+  to{
+    box-shadow:0 0 25px rgba(255,77,141,1),
+               0 0 50px rgba(255,77,141,1);
+  }
+}
+
+.card{
+  position:absolute;
+  width:300px;height:90px;
+  border-radius:20px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.2rem;
+  font-weight:bold;
+  color:#333;
+  box-shadow:0 15px 35px rgba(0,0,0,.6);
+  transition:transform .8s ease, opacity .4s;
+}
+.card:nth-child(2){top:30px}
+.card:nth-child(3){top:130px}
+.card:nth-child(4){top:230px}
+.card:nth-child(5){top:330px}
+
+/* ---------- POLAROID ---------- */
+.polaroid{
+  background:white;
+  padding:15px 15px 60px;
+  width:300px;
+  box-shadow:0 20px 50px rgba(0,0,0,.9);
+  transform:rotate(-2deg);
+}
+.polaroid img{width:100%;height:380px;object-fit:cover}
+
+/* ---------- BOOK ---------- */
+.book-container{
+  perspective:1800px;
+  width:100%;
+  max-width:520px;
+  height:360px;
+}
+.book{
+  position:relative;
+  width:100%;height:100%;
+  transform-style:preserve-3d;
+}
+.book-cover{
+  position:absolute;
+  width:50%;height:100%;
+  background:#2c3e50;
+  transform-origin:left;
+  transition:1.8s;
+  z-index:5;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+}
+.book-cover img{
+  width:80%;height:65%;
+  object-fit:cover;border:3px solid gold;
+}
+.book-cover h3{margin-top:15px;color:gold}
+.book-inner{
+  position:absolute;
+  width:100%;height:100%;
+  display:flex;
+  background:#fdfaf4;
+}
+.page-left,.page-right{width:50%;padding:20px}
+.page-left img{width:100%;height:100%;object-fit:cover}
+.page-right{color:#333;font-family:Georgia,serif}
+.book.open .book-cover{transform:rotateY(-165deg)}
+
+/* ---------- FIREWORKS ---------- */
+canvas{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" src="music.mp3.m4a" loop></audio>
+<canvas id="fireworks"></canvas>
+
+<!-- SCREEN 1 -->
+<div id="screen1" class="screen active">
+  <h2 style="color:var(--pink)">A little surprise for you</h2>
+  <div class="heart-btn" id="heartBtn">
+    <svg class="ring" width="140" height="140">
+      <circle id="progress" cx="70" cy="70" r="62"></circle>
+    </svg>
+    <div class="heart-icon">❤️</div>
+  </div>
+  <p>Tap and hold</p>
+</div>
+
+<!-- SCREEN 2 -->
+<div id="screen2" class="screen">
+  <h2>Clear the path</h2>
+  <div class="stack-container">
+    <button class="gift-box" id="giftBox" onclick="nextScreen(3)">🎁</button>
+
+    <div class="card" style="background:#ffeb3b" onclick="remove(this,'right')">Work 💼</div>
+    <div class="card" style="background:#03a9f4" onclick="remove(this,'left')">Stress 🧠</div>
+    <div class="card" style="background:#f48fb1" onclick="remove(this,'up')">Bad Days ☁️</div>
+    <div class="card" style="background:#a5d6a7" onclick="remove(this,'down')">Distance 📍</div>
+  </div>
+</div>
+
+<!-- SCREEN 3 -->
+<div id="screen3" class="screen">
+  <h2>Memories of us</h2>
+  <div class="polaroid" onclick="changePhoto()">
+    <img id="displayImg" src="photo1.jpg">
+    <p style="color:#333">Our favorite moments</p>
+  </div>
+</div>
+
+<!-- SCREEN 4 -->
+<div id="screen4" class="screen">
+  <h2 style="color:var(--pink)">For my Cutiepie ❤️</h2>
+  <div class="book-container" onclick="openBook()">
+    <div class="book" id="myBook">
+      <div class="book-cover">
+        <img src="photo1.jpg">
+        <h3>Our Story 2026</h3>
+      </div>
+      <div class="book-inner">
+        <div class="page-left"><img src="photo2.jpg"></div>
+        <div class="page-right">
+          <h3>Happy New Year My Sona ✨</h3>
+          <p>This year didn’t give me moments it gave me you</p>
+          <p>You are my calm my home my forever and will always you </p>
+          <p style="text-align:right;font-weight:bold">— Yours always Love❤️</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const music=document.getElementById("bgMusic");
+const progress=document.getElementById("progress");
+const giftBox=document.getElementById("giftBox");
+let val=390,timer,cleared=0;
+
+/* HEART */
+heartBtn.onmousedown=start;
+heartBtn.ontouchstart=e=>{e.preventDefault();start()};
+heartBtn.onmouseup=stop;
+heartBtn.ontouchend=stop;
+
+function start(){
+  music.play().catch(()=>{});
+  timer=setInterval(()=>{
+    val-=5;
+    progress.style.strokeDashoffset=val;
+    if(val<=0){clearInterval(timer);nextScreen(2)}
+  },20);
+}
+function stop(){
+  clearInterval(timer);
+  val=390;
+  progress.style.strokeDashoffset=val;
+}
+
+/* CARDS */
+function remove(el,d){
+  el.style.opacity=0;
+  if(d=="right")el.style.transform="translateX(600px)";
+  if(d=="left")el.style.transform="translateX(-600px)";
+  if(d=="up")el.style.transform="translateY(-600px)";
+  if(d=="down")el.style.transform="translateY(600px)";
+  cleared++;
+  if(cleared===4){
+    setTimeout(()=>giftBox.classList.add("show"),400);
+  }
+}
+
+/* PHOTOS */
+let p=1;
+function changePhoto(){
+  p++;
+  if(p<=4) displayImg.src=`photo${p}.jpg`;
+  else nextScreen(4);
+}
+
+/* BOOK */
+function openBook(){myBook.classList.toggle("open")}
+
+/* SCREENS */
+function nextScreen(n){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen"+n).classList.add("active");
+  if(n===4) startFireworks();
+}
+
+/* FIREWORKS */
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;canvas.height=innerHeight;
+window.onresize=()=>{canvas.width=innerWidth;canvas.height=innerHeight}
+
+let particles=[];
+function firework(){
+  const x=Math.random()*canvas.width;
+  const y=Math.random()*canvas.height/2;
+  for(let i=0;i<70;i++){
+    particles.push({
+      x,y,
+      vx:(Math.random()-0.5)*6,
+      vy:(Math.random()-0.5)*6,
+      life:60,
+      color:`hsl(${Math.random()*360},100%,60%)`
+    });
+  }
+}
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach((p,i)=>{
+    p.x+=p.vx;p.y+=p.vy;p.life--;
+    ctx.fillStyle=p.color;
+    ctx.fillRect(p.x,p.y,3,3);
+    if(p.life<=0)particles.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+function startFireworks(){
+  setInterval(firework,800);
+  animate();
+}
+</script>
+
+</body>
+</html>
